@@ -1,0 +1,435 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 20%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 20%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 20%;
+
+    --primary: 17 100% 80%;
+    --primary-foreground: 0 0% 20%;
+
+    --secondary: 30 25% 98%;
+    --secondary-foreground: 0 0% 20%;
+
+    --muted: 30 25% 96%;
+    --muted-foreground: 0 0% 45%;
+
+    --accent: 17 85% 88%;
+    --accent-foreground: 0 0% 20%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 17 30% 92%;
+    --input: 17 30% 92%;
+    --ring: 17 100% 80%;
+
+    --radius: 0.75rem;
+
+    /* Custom design tokens */
+    --peach: 17 100% 80%;
+    --peach-dark: 17 100% 70%;
+    --peach-light: 17 85% 88%;
+    --cream: 30 25% 98%;
+    --soft-gray: 30 15% 96%;
+    
+    /* Shadows */
+    --shadow-soft: 0 2px 12px hsl(17 100% 80% / 0.15);
+    --shadow-hover: 0 8px 24px hsl(17 100% 80% / 0.25);
+    
+    /* Transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark {
+    --background: 0 0% 10%;
+    --foreground: 0 0% 95%;
+
+    --card: 0 0% 12%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 17 100% 75%;
+    --primary-foreground: 0 0% 10%;
+
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 65%;
+
+    --accent: 17 85% 25%;
+    --accent-foreground: 0 0% 95%;
+
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 17 100% 75%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  /* Consistent paragraph styling */
+  p {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  @media (min-width: 768px) {
+    p {
+      font-size: 1.0625rem;
+    }
+  }
+}
+
+@layer utilities {
+  /* Logo breathing animation */
+  @keyframes breathe {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.08);
+      opacity: 0.98;
+    }
+  }
+
+  .animate-breathe {
+    animation: breathe 3s ease-in-out infinite;
+    transform-origin: center center;
+  }
+
+  /* Sparkle particles rotating animation */
+  @keyframes sparkle-rotate {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    15% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+    85% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
+
+  .animate-sparkle-rotate {
+    animation: sparkle-rotate 4s ease-in-out infinite;
+  }
+
+  /* Glowing ring animation */
+  @keyframes glow-ring {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1.1);
+    }
+  }
+
+  .animate-glow-ring {
+    animation: glow-ring 2s ease-in-out infinite;
+  }
+
+  @keyframes glow-ring-delayed {
+    0%, 100% {
+      opacity: 0.2;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(1.15);
+    }
+  }
+
+  .animate-glow-ring-delayed {
+    animation: glow-ring-delayed 2.5s ease-in-out infinite;
+    animation-delay: 0.5s;
+  }
+
+  /* Shine diagonal animation */
+  @keyframes shine-diagonal {
+    0% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .animate-shine-diagonal {
+    animation: shine-diagonal 2.5s ease-in-out infinite;
+  }
+
+  @keyframes shine-move {
+    0% {
+      opacity: 0;
+      transform: rotate(45deg) translateX(-150%) translateY(-150%);
+    }
+    30% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(45deg) translateX(150%) translateY(150%);
+    }
+  }
+
+  .animate-shine-move {
+    animation: shine-move 2.5s ease-in-out infinite;
+  }
+
+  /* Text fade in/out animation */
+  @keyframes text-fade {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    20% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    80% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  .animate-text-fade {
+    animation: text-fade 1s ease-in-out;
+  }
+
+  /* Pulse slow animation */
+  @keyframes pulse-slow {
+    0%, 100% {
+      opacity: 0.2;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(1.05);
+    }
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+
+  /* Shimmer animation for background */
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%) skewX(-15deg);
+    }
+    100% {
+      transform: translateX(200%) skewX(-15deg);
+    }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 8s ease-in-out infinite;
+  }
+
+  /* Equalizer bar animation - wave-like pattern */
+  @keyframes equalizer-bar {
+    0%, 100% {
+      transform: scaleY(0.3);
+      opacity: 0.6;
+    }
+    25% {
+      transform: scaleY(0.7);
+      opacity: 0.8;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    75% {
+      transform: scaleY(0.6);
+      opacity: 0.9;
+    }
+  }
+
+  .animate-equalizer-bar {
+    animation: equalizer-bar 0.8s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  /* Hover popup effect */
+  .hover-popup {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hover-popup:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  /* Fade animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeInScale {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes highlightPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(255, 138, 101, 0.4);
+    }
+    50% {
+      box-shadow: 0 0 0 10px rgba(255, 138, 101, 0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+  }
+
+  .animate-fade-in-scale {
+    animation: fadeInScale 0.3s ease-out;
+  }
+
+  /* Scroll reveal animations */
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .scroll-reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Loading progress animation */
+  @keyframes loadingProgress {
+    0% {
+      width: 0%;
+    }
+    100% {
+      width: 100%;
+    }
+  }
+
+  .animate-loading-progress {
+    animation: loadingProgress 2s ease-in-out forwards;
+  }
+
+  /* Smooth scroll with padding */
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
+
+  /* GPU-accelerated transforms */
+  .gpu-accelerated {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  /* Optimized image loading */
+  img {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Prevent layout shift */
+  img[loading="lazy"] {
+    min-height: 200px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+  }
+
+  @keyframes loading {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* Content max width utility */
+  .content-max-width {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
