@@ -120,7 +120,7 @@ const StoreTour = () => {
     <section
       ref={sectionRef}
       id="store-tour"
-      className="py-16 md:py-20 relative overflow-hidden animate-fade-in"
+      className="py-10 md:py-12 relative overflow-hidden animate-fade-in"
     >
       {/* Dynamic Background with Blurred Pattern */}
       <div className="absolute inset-0 z-0">

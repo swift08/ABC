@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Menu, X, ChevronDown, Home, Palette, Image, MessageSquare, User, Award, Mail } from "lucide-react";
+import { Menu, X, ChevronDown, Home, Palette, Image, MessageSquare, User, Award, Mail, GraduationCap } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/just logo.png";
 
@@ -16,10 +17,20 @@ const Navigation = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
+      setIsMobileMenuOpen(false);
+      return;
+    }
+
+    // If section isn't on the current page, navigate to home with hash
+    if (location.pathname !== "/") {
+      navigate(`/#${id}`);
       setIsMobileMenuOpen(false);
     }
   };
@@ -49,7 +60,11 @@ const Navigation = () => {
             href="/"
             onClick={(e) => {
               e.preventDefault();
-              scrollToSection("home");
+              if (location.pathname !== "/") {
+                navigate("/");
+              } else {
+                scrollToSection("home");
+              }
             }}
             className="flex items-center gap-3 cursor-pointer group relative"
           >
@@ -66,17 +81,49 @@ const Navigation = () => {
               />
             </div>
             
-            <div className="hidden sm:block relative z-10">
-              <h1 className="text-lg md:text-xl font-bold text-[#3D2B1F] group-hover:text-[#FF8A65] transition-colors duration-300">
+            <div className="relative z-10">
+              <h1 className="text-sm sm:text-lg md:text-xl font-bold text-[#3D2B1F] group-hover:text-[#FF8A65] transition-colors duration-300 whitespace-nowrap">
                 Naidile
               </h1>
-              <p className="text-xs text-[#3D2B1F]/70 group-hover:text-[#FF8A65]/80 transition-colors duration-300">Makeup Studio</p>
+              <p className="text-[10px] sm:text-xs text-[#3D2B1F]/70 group-hover:text-[#FF8A65]/80 transition-colors duration-300 whitespace-nowrap">
+                Makeup Studio
+              </p>
             </div>
           </a>
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-2">
-            {navItems.map((item) => (
+            {/* Home first */}
+            <button
+              onClick={() => scrollToSection("home")}
+              className="px-4 py-2.5 text-sm font-semibold text-[#3D2B1F] bg-[#FFE6D8] hover:bg-[#FFD1B3] rounded-lg transition-all duration-300 relative group shadow-sm hover:shadow-lg hover:-translate-y-1 gpu-accelerated border border-[#FFDBC5]/50 hover:border-[#FF8A65]/30"
+            >
+              <div className="absolute inset-0 rounded-lg bg-[#FF8A65]/0 group-hover:bg-[#FF8A65]/20 blur-sm transition-all duration-300 opacity-0 group-hover:opacity-100 -z-0" />
+              <span className="flex items-center gap-2 relative z-10">
+                <span className="transition-transform duration-300 group-hover:scale-110 group-hover:text-[#FF8A65]"><Home className="w-4 h-4" /></span>
+                <span className="group-hover:text-[#FF8A65] transition-colors duration-300">Home</span>
+              </span>
+            </button>
+            {/* Makeup Academy - dedicated route (second) */}
+            <Link
+              to="/academy"
+              onClick={(e) => {
+                if (location.pathname === "/academy") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              className="px-4 py-2.5 text-sm font-semibold text-white bg-[#FF8A65] hover:bg-[#FF7043] rounded-lg transition-all duration-300 relative group shadow-sm hover:shadow-lg hover:-translate-y-1 gpu-accelerated border border-[#FF8A65]/60"
+            >
+              <div className="absolute inset-0 rounded-lg bg-white/0 group-hover:bg-white/10 blur-sm transition-all duration-300 opacity-0 group-hover:opacity-100 -z-0" />
+              <span className="flex items-center gap-2 relative z-10">
+                <span className="transition-transform duration-300 group-hover:scale-110">
+                  <GraduationCap className="w-4 h-4" />
+                </span>
+                <span>Makeup Academy</span>
+              </span>
+            </Link>
+            {navItems.filter(i => i.id !== "home").map((item) => (
               <button
                 key={item.id}
                 onClick={() => scrollToSection(item.id)}
@@ -101,7 +148,7 @@ const Navigation = () => {
           {/* Social Links */}
           <div className="hidden lg:flex items-center gap-2">
             <a
-              href="https://www.facebook.com/Naidilemakeupstudioandbeautysalon/"
+              href="https://www.facebook.com/Makeupstudioandbeautysalon?rdid=i3GsQdck13Exlrkx&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1FZa7MVERv%2F#"
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 text-white bg-[#1877F2] hover:bg-[#166FE5] rounded-lg transition-all duration-300 shadow-md hover:shadow-xl hover:scale-110 gpu-accelerated"
@@ -125,21 +172,64 @@ const Navigation = () => {
           </div>
 
           {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X /> : <Menu />}
-          </Button>
+          <div className="lg:hidden flex items-center gap-3">
+            {/* Mobile Contact Button */}
+            <a
+              href="tel:8095834320"
+              className="hidden xs:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#3D2B1F] bg-[#FFE6D8] hover:bg-[#FFD1B3] rounded-lg transition-all duration-300 shadow-sm hover:shadow-md hover:scale-105 border border-[#FFDBC5]/50 hover:border-[#FF8A65]/30"
+              aria-label="Call us"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+              <span className="hidden sm:inline">Call</span>
+            </a>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <X /> : <Menu />}
+            </Button>
+          </div>
         </div>
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
           <div className="lg:hidden absolute top-full left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#FF8A65]/20 shadow-lg animate-fade-in">
             <div className="container mx-auto px-4 py-6 flex flex-col gap-2">
-              {navItems.map((item) => (
+            {/* Home first */}
+            <button
+              onClick={() => scrollToSection("home")}
+              className="text-left text-base font-semibold text-[#3D2B1F] bg-[#FFE6D8] hover:bg-[#FFD1B3] rounded-lg transition-all duration-300 px-4 py-3 flex items-center gap-2 shadow-sm hover:shadow-lg hover:-translate-y-0.5 border border-[#FFDBC5]/50 hover:border-[#FF8A65]/30 relative group"
+            >
+              <div className="absolute inset-0 rounded-lg bg-[#FF8A65]/0 group-hover:bg-[#FF8A65]/20 blur-sm transition-all duration-300 opacity-0 group-hover:opacity-100" />
+              <span className="relative z-10 flex items-center gap-2">
+                <Home className="w-5 h-5" />
+                <span>Home</span>
+              </span>
+            </button>
+            {/* Makeup Academy - dedicated route (second) */}
+            <Link
+              to="/academy"
+              onClick={(e) => {
+                if (location.pathname === "/academy") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+                setIsMobileMenuOpen(false);
+              }}
+              className="text-left text-base font-semibold text-white bg-[#FF8A65] hover:bg-[#FF7043] rounded-lg transition-all duration-300 px-4 py-3 flex items-center gap-2 shadow-sm hover:shadow-lg hover:-translate-y-0.5 border border-[#FF8A65]/60 relative group"
+            >
+              <div className="absolute inset-0 rounded-lg bg-white/0 group-hover:bg-white/10 blur-sm transition-all duration-300 opacity-0 group-hover:opacity-100" />
+              <span className="relative z-10 flex items-center gap-2">
+                <GraduationCap className="w-5 h-5" />
+                <span>Makeup Academy</span>
+              </span>
+            </Link>
+            {navItems.filter(i => i.id !== "home").map((item) => (
                 <button
                   key={item.id}
                   onClick={() => scrollToSection(item.id)}
@@ -159,7 +249,7 @@ const Navigation = () => {
               ))}
               <div className="flex gap-4 pt-4 border-t border-border">
                 <a
-                  href="https://www.facebook.com/Naidilemakeupstudioandbeautysalon/"
+                  href="https://www.facebook.com/Makeupstudioandbeautysalon?rdid=i3GsQdck13Exlrkx&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1FZa7MVERv%2F#"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-foreground hover:text-primary transition-colors"

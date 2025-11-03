@@ -1,27 +1,27 @@
 import { Heart, Sparkles, Home } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import bridalImg1 from "@/assets/IMG-20251101-WA0001.jpg";
-import bridalImg2 from "@/assets/IMG-20251101-WA0002.jpg";
-import bridalImg3 from "@/assets/IMG-20251101-WA0003.jpg";
+import traditionalBridalImg from "@/assets/traditional bridal look.jpg";
+import bridalImg24 from "@/assets/bridal makeup 24.jpg";
+import bridalImg32 from "@/assets/bridal makeup 32.jpg";
 import facialHighlightImg from "@/assets/facial highlights .jpg";
 
 const Highlights = () => {
   const bridalHighlights = [
     {
       id: "1",
-      image: bridalImg1,
+      image: traditionalBridalImg,
       title: "Traditional Bridal Look",
       description: "Elegant traditional bridal makeup with intricate details",
     },
     {
       id: "2",
-      image: bridalImg2,
+      image: bridalImg24,
       title: "Modern Bridal Glam",
       description: "Contemporary bridal makeup with a modern twist",
     },
     {
       id: "3",
-      image: bridalImg3,
+      image: bridalImg32,
       title: "Classic Bridal Beauty",
       description: "Timeless bridal elegance with perfect finishing",
     },
@@ -58,7 +58,7 @@ const Highlights = () => {
   ];
 
   return (
-    <section id="highlights" className="py-16 md:py-20 bg-background animate-fade-in">
+    <section id="highlights" className="py-10 md:py-12 bg-background animate-fade-in">
       <div className="container mx-auto px-4 content-max-width">
         <div className="text-center mb-10 md:mb-12 animate-fade-in">
           <h2 className="text-4xl md:text-5xl font-bold mb-4">Business Highlights</h2>
@@ -172,8 +172,7 @@ const Highlights = () => {
 
           <div className="mt-6 bg-[#FF8A65]/10 border border-[#FF8A65]/20 p-6 rounded-lg text-center">
             <p className="text-[#3D2B1F]">
-              <strong className="text-[#FF8A65]">Note:</strong> Home service charges may apply based on location. 
-              Contact us to discuss your requirements and get a personalized quote for home services.
+              <strong className="text-[#FF8A65]">Note:</strong> If you’d like to book a makeup service with our professional artists, please make a pre-booking or take an appointment in advance, as we coordinate with our certified makeup professionals beforehand.
             </p>
           </div>
         </div>

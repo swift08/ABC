@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import currentPhoto from "@/assets/current photo.jpg";
+import withWorkers from "@/assets/with workers.jpg";
 
 const heroImages = [
   "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=1920&h=1080&fit=crop",
-  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1920&h=1080&fit=crop",
+  currentPhoto,
+  withWorkers,
   "https://images.unsplash.com/photo-1519741497674-611481863552?w=1920&h=1080&fit=crop",
 ];
 
@@ -79,10 +82,21 @@ const Hero = () => {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-2 border-white text-white hover:bg-white hover:text-[#3D2B1F] font-semibold backdrop-blur-sm transition-all hover:scale-105 gpu-accelerated px-8 py-6 text-base md:text-lg"
+                className="relative group border-2 border-[#FF8A65] text-white bg-white/10 hover:bg-[#FF8A65] hover:text-white font-semibold backdrop-blur-md transition-all duration-300 hover-popup gpu-accelerated px-8 py-6 text-base md:text-lg shadow-lg hover:shadow-2xl animate-breathe overflow-visible"
                 onClick={() => scrollToSection("contact")}
               >
-                Book Consultation
+                {/* Always Visible Peach Glow Effect */}
+                <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#FF8A65]/40 via-[#FF7043]/40 to-[#FF8A65]/40 blur-lg -z-0 animate-pulse-slow pointer-events-none"></div>
+                <div className="absolute -inset-2 rounded-lg bg-gradient-to-r from-[#FF8A65]/20 via-[#FF7043]/20 to-[#FF8A65]/20 blur-xl -z-10 animate-pulse-slow pointer-events-none" style={{ animationDelay: '0.5s' }}></div>
+                
+                {/* Enhanced Glow on Hover */}
+                <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#FF8A65]/60 via-[#FF7043]/60 to-[#FF8A65]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-0 pointer-events-none"></div>
+                <div className="absolute -inset-3 rounded-lg bg-gradient-to-r from-[#FF8A65]/30 via-[#FF7043]/30 to-[#FF8A65]/30 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl -z-10 pointer-events-none"></div>
+                
+                {/* Button Content */}
+                <span className="relative z-10">
+                  Book Consultation
+                </span>
               </Button>
             </div>
           </div>

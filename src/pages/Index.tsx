@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
@@ -15,6 +16,21 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(true);
+  const location = useLocation();
+
+  // After loading completes, if a hash is present, scroll to that section
+  useEffect(() => {
+    if (!isLoading) {
+      const hash = location.hash?.replace('#', '');
+      if (hash) {
+        // small delay to ensure sections are rendered
+        setTimeout(() => {
+          const el = document.getElementById(hash);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+      }
+    }
+  }, [isLoading, location.hash]);
 
   return (
     <div className="min-h-screen">

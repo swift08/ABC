@@ -32,44 +32,54 @@ const Contact = () => {
     message: "",
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
-    // Validation
+
     if (!formData.name || !formData.email || !formData.phone || !formData.service) {
       toast.error("Please fill in all required fields");
       return;
     }
 
-    // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       toast.error("Please enter a valid email address");
       return;
     }
 
-    // Phone validation (basic)
     const phoneRegex = /^\d{10}$/;
     if (!phoneRegex.test(formData.phone.replace(/\D/g, ""))) {
       toast.error("Please enter a valid 10-digit phone number");
       return;
     }
 
-    setIsSubmitting(true);
+    try {
+      setIsSubmitting(true);
+      const payload = new FormData();
+      payload.append("access_key", "4c83559e-7b3d-4b08-a423-42143ccd9b16");
+      payload.append("name", formData.name);
+      payload.append("email", formData.email);
+      payload.append("phone", formData.phone);
+      payload.append("service", formData.service);
+      if (formData.date) payload.append("date", formData.date);
+      payload.append("message", formData.message || "");
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setShowThankYou(true);
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        service: "",
-        date: "",
-        message: "",
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: payload,
       });
-    }, 1000);
+      const data = await response.json();
+      if (data.success) {
+        setShowThankYou(true);
+        setFormData({ name: "", email: "", phone: "", service: "", date: "", message: "" });
+        toast.success("Form submitted successfully");
+      } else {
+        toast.error("Submission failed. Please try again.");
+      }
+    } catch (err) {
+      toast.error("Network error. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (
@@ -82,7 +92,7 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="py-16 md:py-20 bg-background animate-fade-in">
+    <section id="contact" className="py-10 md:py-12 bg-background animate-fade-in">
       <div className="container mx-auto px-4 content-max-width">
         <div className="text-center mb-10 md:mb-12 animate-fade-in">
           <h2 className="text-4xl md:text-5xl font-bold mb-4">Get In Touch</h2>
@@ -136,10 +146,10 @@ const Contact = () => {
                   <div>
                     <h4 className="font-semibold mb-1">Email Us</h4>
                     <a
-                      href="mailto:sindhu.abhi1985@gmail.com"
+                      href="mailto:naidilemakeupstudio@gmail.com"
                       className="text-muted-foreground hover:text-primary transition-colors"
                     >
-                      sindhu.abhi1985@gmail.com
+                      naidilemakeupstudio@gmail.com
                     </a>
                   </div>
                 </div>
@@ -165,6 +175,7 @@ const Contact = () => {
           <div className="bg-secondary p-8 rounded-2xl">
             <h3 className="text-2xl font-semibold mb-6">Book a Consultation</h3>
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Web3Forms required hidden input via JS payload included in handleSubmit */}
               <div>
                 <Label htmlFor="name">Full Name *</Label>
                 <Input

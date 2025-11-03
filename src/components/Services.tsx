@@ -1,352 +1,405 @@
-import { useState } from "react";
-import { Sparkles, Heart, PartyPopper, Airplay, Clock, Scissors, Palette, Droplets, Home } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Palette, Scissors, Sparkles, Droplets, ChevronDown, ChevronUp, Heart } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 interface Service {
   id: string;
-  icon: React.ReactNode;
   title: string;
-  description: string;
-  details: string;
-  priceRange: string;
-  category: string;
 }
 
-const makeupServices: Service[] = [
-  {
-    id: "light-makeup",
-    icon: <Palette className="w-8 h-8" />,
-    title: "Light Makeup",
-    description: "Natural, fresh everyday look",
-    details: "Perfect for casual occasions and daytime events. A subtle, natural makeup look that enhances your features while keeping it light and fresh.",
-    priceRange: "₹2,000 - ₹4,000",
-    category: "makeup",
-  },
-  {
-    id: "evening-makeup",
-    icon: <PartyPopper className="w-8 h-8" />,
-    title: "Evening Makeup",
-    description: "Elegant looks for evening events",
-    details: "Glamorous makeup perfect for evening parties, dinners, and special occasions. Enhanced features with a sophisticated finish that lasts all night.",
-    priceRange: "₹4,000 - ₹8,000",
-    category: "makeup",
-  },
-  {
-    id: "bridal-package",
-    icon: <Heart className="w-8 h-8" />,
-    title: "Bridal Package",
-    description: "Complete bridal makeup package",
-    details: "Comprehensive bridal package including trial, consultation, and full bridal makeup with premium products. Ensures you look flawless on your special day.",
-    priceRange: "₹15,000 - ₹35,000",
-    category: "makeup",
-  },
-  {
-    id: "basic-makeup",
-    icon: <Palette className="w-8 h-8" />,
-    title: "Basic Makeup",
-    description: "Simple, elegant makeup for everyday",
-    details: "Essential makeup service for daily wear or simple occasions. Light coverage with natural finish, perfect for those who prefer a subtle look.",
-    priceRange: "₹1,500 - ₹3,000",
-    category: "makeup",
-  },
-  {
-    id: "party-makeup",
-    icon: <PartyPopper className="w-8 h-8" />,
-    title: "Party Makeup",
-    description: "Glamorous looks for parties and celebrations",
-    details: "Perfect for birthday parties, anniversaries, and festive celebrations. Bold and beautiful makeup that makes you stand out in the crowd.",
-    priceRange: "₹3,500 - ₹7,000",
-    category: "makeup",
-  },
-  {
-    id: "trial-pre-wedding",
-    icon: <Clock className="w-8 h-8" />,
-    title: "Trial Pre-Wedding Makeup",
-    description: "Preview your perfect bridal look",
-    details: "Try different makeup styles before your wedding day. We work with you to find the perfect look that matches your vision, outfit, and personal style.",
-    priceRange: "₹3,000 - ₹5,000",
-    category: "makeup",
-  },
-  {
-    id: "kryolan-waterproof",
-    icon: <Droplets className="w-8 h-8" />,
-    title: "Kryolan Waterproof Makeup",
-    description: "Long-lasting waterproof makeup",
-    details: "Professional Kryolan waterproof makeup that stays flawless even in heat and humidity. Perfect for long events and emotional moments.",
-    priceRange: "₹5,000 - ₹12,000",
-    category: "makeup",
-  },
-  {
-    id: "bridal-hd",
-    icon: <Airplay className="w-8 h-8" />,
-    title: "Bridal Makeup - HD",
-    description: "High-definition bridal makeup",
-    details: "Advanced HD makeup technique for flawless, camera-ready bridal looks. Perfect for professional photography and videography.",
-    priceRange: "₹18,000 - ₹30,000",
-    category: "makeup",
-  },
-  {
-    id: "bridal-makeup",
-    icon: <Heart className="w-8 h-8" />,
-    title: "Bridal Makeup",
-    description: "Complete bridal transformation",
-    details: "Our signature bridal makeup service includes consultation and complete bridal look using premium, long-lasting products that photograph beautifully.",
-    priceRange: "₹12,000 - ₹25,000",
-    category: "makeup",
-  },
-  {
-    id: "bridal-complete",
-    icon: <Sparkles className="w-8 h-8" />,
-    title: "Bridal Makeup with Hair Styling and Saree Draping",
-    description: "Complete bridal package with all services",
-    details: "Comprehensive bridal package including makeup, hair styling, and saree draping. One-stop solution for your perfect bridal look.",
-    priceRange: "₹20,000 - ₹45,000",
-    category: "makeup",
-  },
-  {
-    id: "stage-makeup",
-    icon: <Airplay className="w-8 h-8" />,
-    title: "Stage Makeup",
-    description: "Professional makeup for stage performances",
-    details: "Specialized stage makeup designed to look perfect under stage lights. Bold colors and long-lasting formulas for performances and shows.",
-    priceRange: "₹4,000 - ₹10,000",
-    category: "makeup",
-  },
-];
+interface ServiceCategory {
+  id: string;
+  title: string;
+  icon: React.ReactNode;
+  services: Service[];
+  bgGradient: string;
+  accentColor: string;
+}
 
-const hairServices: Service[] = [
-  {
-    id: "hair-straightening",
-    icon: <Scissors className="w-8 h-8" />,
-    title: "Hair Straightening",
-    description: "Professional hair straightening treatment",
-    details: "Advanced hair straightening treatment that gives you smooth, straight hair for months. Perfect for frizzy or curly hair.",
-    priceRange: "₹5,000 - ₹15,000",
-    category: "hair",
-  },
-  {
-    id: "hair-smoothing",
-    icon: <Droplets className="w-8 h-8" />,
-    title: "Hair Smoothening",
-    description: "Smooth and silky hair treatment",
-    details: "Hair smoothening treatment that reduces frizz and adds shine. Makes your hair more manageable and easier to style.",
-    priceRange: "₹4,000 - ₹12,000",
-    category: "hair",
-  },
-  {
-    id: "hair-rebonding",
-    icon: <Scissors className="w-8 h-8" />,
-    title: "Hair Rebonding",
-    description: "Permanent hair straightening solution",
-    details: "Chemical hair rebonding treatment that permanently straightens your hair. Ideal for extremely curly or unmanageable hair.",
-    priceRange: "₹6,000 - ₹18,000",
-    category: "hair",
-  },
-  {
-    id: "hair-styling",
-    icon: <Sparkles className="w-8 h-8" />,
-    title: "Hair Styling",
-    description: "Professional hairstyling services",
-    details: "From elegant updos to flowing curls, we create hairstyles that complement your makeup and overall look. Includes styling and accessories.",
-    priceRange: "₹2,000 - ₹8,000",
-    category: "hair",
-  },
-  {
-    id: "cysteine-treatment",
-    icon: <Droplets className="w-8 h-8" />,
-    title: "Cysteine Hair Treatment",
-    description: "Advanced protein hair treatment",
-    details: "Cysteine hair treatment that repairs damaged hair, reduces frizz, and adds strength and shine. Gentle formula suitable for all hair types.",
-    priceRange: "₹5,000 - ₹15,000",
-    category: "hair",
-  },
-];
-
-const nailServices: Service[] = [
-  {
-    id: "manicure",
-    icon: <Palette className="w-8 h-8" />,
-    title: "Manicure",
-    description: "Professional hand care and nail treatment",
-    details: "Complete manicure service including nail shaping, cuticle care, hand massage, and polish. Keeps your hands looking beautiful and well-groomed.",
-    priceRange: "₹500 - ₹1,500",
-    category: "nails",
-  },
-  {
-    id: "pedicure",
-    icon: <Palette className="w-8 h-8" />,
-    title: "Pedicure",
-    description: "Professional foot care and nail treatment",
-    details: "Complete pedicure service including foot soak, exfoliation, nail care, and polish. Perfect for healthy, beautiful feet.",
-    priceRange: "₹600 - ₹1,800",
-    category: "nails",
-  },
-];
-
-const skinServices: Service[] = [
-  {
-    id: "skin-treatment",
-    icon: <Droplets className="w-8 h-8" />,
-    title: "Skin Treatment",
-    description: "Customized skin care treatments",
-    details: "Professional skin treatments tailored to your skin type. Includes cleansing, exfoliation, masks, and hydration for healthy, glowing skin.",
-    priceRange: "₹2,000 - ₹5,000",
-    category: "skin",
-  },
+const serviceCategories: ServiceCategory[] = [
   {
     id: "facial",
+    title: "Facial Treatments",
+    icon: <Droplets className="w-8 h-8" />,
+    bgGradient: "from-[#E8E2D6] via-[#E0D8CA] to-[#D8CEBE]",
+    accentColor: "#B8A082",
+    services: [
+      { id: "1", title: "Glow Facials" },
+      { id: "2", title: "Detan & Clean-Up" },
+      { id: "3", title: "Fruit Facials" },
+      { id: "4", title: "Anti-Aging Gold Facials" },
+      { id: "5", title: "Luxury bridal Facials" },
+      { id: "6", title: "Hydra Facials" },
+      { id: "7", title: "Skin Tightening" },
+      { id: "8", title: "Anti Tan" },
+    ],
+  },
+  {
+    id: "threading",
+    title: "Threading & Waxing",
     icon: <Sparkles className="w-8 h-8" />,
-    title: "Facial",
-    description: "Rejuvenating facial treatments",
-    details: "Complete facial treatment including deep cleansing, exfoliation, massage, mask, and moisturizing. Leaves your skin refreshed and glowing.",
-    priceRange: "₹1,500 - ₹4,000",
-    category: "skin",
+    bgGradient: "from-[#F4E8E0] via-[#EFDDD4] to-[#E8D2C8]",
+    accentColor: "#C9A882",
+    services: [
+      { id: "1", title: "Eyebrow Threading" },
+      { id: "2", title: "Upper Lip" },
+      { id: "3", title: "Full Face Threading" },
+      { id: "4", title: "Forehead & Chin Threading" },
+      { id: "5", title: "Underarm Waxing" },
+      { id: "6", title: "Full Hand Waxing" },
+      { id: "7", title: "Half Leg / Full Leg Waxing" },
+      { id: "8", title: "Professional hand wax" },
+      { id: "9", title: "Professional leg wax" },
+      { id: "10", title: "Brazilian / Bikini Wax" },
+      { id: "11", title: "Face Wax" },
+      { id: "12", title: "honey wax" },
+      { id: "13", title: "brown chocolate" },
+      { id: "14", title: "white chocolate" },
+      { id: "15", title: "rica" },
+      { id: "16", title: "roll on wax" },
+      { id: "17", title: "Liposolubale" },
+      { id: "18", title: "hydrasolubale" },
+    ],
+  },
+  {
+    id: "manicure",
+    title: "Manicure & Pedicure",
+    icon: <Sparkles className="w-8 h-8" />,
+    bgGradient: "from-[#F4E8E0] via-[#EFDDD4] to-[#E8D2C8]",
+    accentColor: "#C9A882",
+    services: [
+      { id: "1", title: "Basic Manicure/Pedicure" },
+      { id: "2", title: "Spa Manicure/Pedicure" },
+      { id: "3", title: "Crystal pedicure" },
+      { id: "4", title: "Gel Polish" },
+      { id: "5", title: "Nail Art" },
+      { id: "6", title: "Gel -X Extensions" },
+      { id: "7", title: "Nail Extensions" },
+      { id: "8", title: "Feet polish" },
+      { id: "9", title: "Feet extensions" },
+      { id: "10", title: "Arts" },
+    ],
+  },
+  {
+    id: "hair",
+    title: "Hair Services",
+    icon: <Scissors className="w-8 h-8" />,
+    bgGradient: "from-[#F5E6D3] via-[#F0DDC8] to-[#E8D4BB]",
+    accentColor: "#D4A574",
+    services: [
+      { id: "1", title: "Haircut (Basic / Stylish)" },
+      { id: "2", title: "Kids Haircut" },
+      { id: "3", title: "Hair Wash + Blow Dry" },
+      { id: "4", title: "Hair Spa (Loreal/Matrix)" },
+      { id: "5", title: "Dandruff/Hairfall Treatment" },
+    ],
+  },
+  {
+    id: "haircoloring",
+    title: "Hair Coloring",
+    icon: <Palette className="w-8 h-8" />,
+    bgGradient: "from-[#FFE8DC] via-[#FFE0D0] to-[#FFD6C4]",
+    accentColor: "#FF8A65",
+    services: [
+      { id: "1", title: "Global Hair Colour (Ammonia-Free)" },
+      { id: "2", title: "Root Touch-Up" },
+      { id: "3", title: "Highlights (Streaks / Fashion Colour)" },
+      { id: "4", title: "Ombre / Balayage" },
+      { id: "5", title: "Smoothening" },
+      { id: "6", title: "Straightening" },
+      { id: "7", title: "nanoplastia" },
+      { id: "8", title: "botox" },
+    ],
+  },
+  {
+    id: "makeup",
+    title: "Makeup Services",
+    icon: <Palette className="w-8 h-8" />,
+    bgGradient: "from-[#FFE8DC] via-[#FFE0D0] to-[#FFD6C4]",
+    accentColor: "#FF8A65",
+    services: [
+      { id: "1", title: "Basic Makeup" },
+      { id: "2", title: "Party Makeup (HD)" },
+      { id: "3", title: "Airbrush Makeup" },
+      { id: "4", title: "Engagement Makeup" },
+      { id: "5", title: "Bridal Makeup Packages (Customizable)" },
+    ],
+  },
+  {
+    id: "bridal",
+    title: "Bridal & Occasion Packages",
+    icon: <Heart className="w-8 h-8" />,
+    bgGradient: "from-[#FFE8DC] via-[#FFE0D0] to-[#FFD6C4]",
+    accentColor: "#FF8A65",
+    services: [
+      { id: "1", title: "Pre-Bridal (Full Body Wax, Facial, Cleanup, Threading, Bleach, DTan, Pedicure, Manicure)" },
+      { id: "2", title: "Haldi & Mehendi Look" },
+      { id: "3", title: "Muhurtam and Reception Makeup + Hairstyle + Draping" },
+      { id: "4", title: "Bridal Packages" },
+      { id: "5", title: "Custom Packages" },
+    ],
+  },
+  {
+    id: "hairstyling",
+    title: "Hairstyling & Draping",
+    icon: <Scissors className="w-8 h-8" />,
+    bgGradient: "from-[#F5E6D3] via-[#F0DDC8] to-[#E8D4BB]",
+    accentColor: "#D4A574",
+    services: [
+      { id: "1", title: "Basic Hairstyle" },
+      { id: "2", title: "Advanced Hairstyle" },
+      { id: "3", title: "Saree Draping (Normal / Modern)" },
+      { id: "4", title: "Box Pleating / Lehenga Dupatta Draping" },
+    ],
+  },
+  {
+    id: "advanced",
+    title: "Advanced Beauty Services",
+    icon: <Sparkles className="w-8 h-8" />,
+    bgGradient: "from-[#E8E2D6] via-[#E0D8CA] to-[#D8CEBE]",
+    accentColor: "#B8A082",
+    services: [
+      { id: "1", title: "Head Massage (Coconut Oil, Castor Oil, Almond Oil, Olive Oil)" },
+      { id: "2", title: "Henna Application" },
+      { id: "3", title: "Face D- Tan Normal" },
+      { id: "4", title: "Face D-tan Professional" },
+      { id: "5", title: "Hand D- Tan" },
+      { id: "6", title: "Microblading" },
+      { id: "7", title: "Ombre Powder Combination" },
+      { id: "8", title: "Lash Lift" },
+      { id: "9", title: "Lash Tint" },
+      { id: "10", title: "Lash Extensions" },
+      { id: "11", title: "Lip Correction" },
+      { id: "12", title: "Lip Color" },
+      { id: "13", title: "Korean BB Glow" },
+    ],
   },
 ];
 
-const allServices = [...makeupServices, ...hairServices, ...nailServices, ...skinServices];
-
 const Services = () => {
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
+    new Set(["facial"])
+  );
+  const [visibleSections, setVisibleSections] = useState<Set<string>>(new Set());
+  const sectionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
-  const categories = [
-    { id: "all", label: "All Services" },
-    { id: "makeup", label: "Makeup Services" },
-    { id: "hair", label: "Hair Care" },
-    { id: "nails", label: "Nails" },
-    { id: "skin", label: "Skin Care" },
-  ];
+  const toggleCategory = (categoryId: string) => {
+    setExpandedCategories((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(categoryId)) {
+        newSet.delete(categoryId);
+      } else {
+        newSet.add(categoryId);
+      }
+      return newSet;
+    });
+  };
 
-  const filteredServices =
-    selectedCategory === "all"
-      ? allServices
-      : allServices.filter((service) => service.category === selectedCategory);
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+
+    serviceCategories.forEach((category) => {
+      const element = sectionRefs.current[category.id];
+      if (element) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setVisibleSections((prev) => new Set(prev).add(category.id));
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+
+        observer.observe(element);
+        observers.push(observer);
+      }
+    });
+
+    return () => {
+      observers.forEach((observer) => observer.disconnect());
+    };
+  }, []);
 
   return (
-    <section id="services" className="py-16 md:py-20 bg-secondary animate-fade-in">
+    <section id="services" className="py-10 md:py-12 bg-gradient-to-b from-background via-secondary/30 to-background animate-fade-in">
       <div className="container mx-auto px-4 content-max-width">
-        <div className="text-center mb-10 md:mb-12 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Our Services</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Professional makeup and beauty services tailored to your needs
+        {/* Section Header */}
+        <div className="text-center mb-8 md:mb-10 animate-fade-in">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-[#3D2B1F] via-[#8B6F47] to-[#3D2B1F] bg-clip-text text-transparent">
+            Our Services
+          </h2>
+          <p className="text-lg text-[#3D2B1F]/80 max-w-2xl mx-auto font-light">
+            Discover our premium beauty services tailored to enhance your natural elegance
           </p>
         </div>
 
-        {/* Category Filter */}
-        <div className="flex flex-wrap justify-center gap-3 mb-10">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              className={`px-6 py-2 rounded-full font-medium transition-all ${
-                selectedCategory === category.id
-                  ? "bg-primary text-foreground shadow-lg"
-                  : "bg-card text-muted-foreground hover:bg-card/80 border border-border"
-              }`}
-            >
-              {category.label}
-            </button>
-          ))}
-        </div>
+        {/* Service Categories */}
+        <div className="space-y-6 md:space-y-8">
+          {serviceCategories.map((category, index) => {
+            const isExpanded = expandedCategories.has(category.id);
+            const isVisible = visibleSections.has(category.id);
 
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-12">
-          {filteredServices.map((service) => (
-            <Card
-              key={service.id}
-              className="p-6 cursor-pointer hover-popup bg-card border-border transition-all group"
-              onClick={() => setSelectedService(service)}
-            >
-              <div className="text-primary mb-4 group-hover:scale-110 transition-transform">
-                {service.icon}
+            return (
+              <div
+                key={category.id}
+                ref={(el) => {
+                  sectionRefs.current[category.id] = el;
+                }}
+                className={`transition-all duration-700 ease-out ${
+                  isVisible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-8"
+                }`}
+                style={{ transitionDelay: `${index * 100}ms` }}
+              >
+                <Card
+                  className={`overflow-hidden border-2 transition-all duration-500 cursor-pointer group ${
+                    isExpanded
+                      ? `border-[#FF8A65]/40 shadow-2xl shadow-[#FF8A65]/10 bg-gradient-to-br ${category.bgGradient}`
+                      : "border-transparent hover:border-[#FF8A65]/20 shadow-lg hover:shadow-xl bg-gradient-to-br from-[#FFF9F5] to-[#FFEFE5]"
+                  }`}
+                >
+                  {/* Category Header */}
+                  <div
+                    onClick={() => toggleCategory(category.id)}
+                    className={`p-6 md:p-8 transition-all duration-500 ${
+                      isExpanded
+                        ? `bg-gradient-to-r ${category.bgGradient}`
+                        : "bg-gradient-to-r from-[#FFF9F5] to-[#FFEFE5] hover:from-[#FFEFE5] hover:to-[#FFE8DC]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4 md:gap-6">
+                        <div
+                          className={`p-3 md:p-4 rounded-2xl transition-all duration-500 ${
+                            isExpanded
+                              ? "bg-white/90 shadow-lg scale-110"
+                              : "bg-white/60 group-hover:bg-white/80 group-hover:scale-105"
+                          }`}
+                          style={{
+                            color: isExpanded ? category.accentColor : "#8B6F47",
+                          }}
+                        >
+                          {category.icon}
+                        </div>
+                        <div>
+                          <h3
+                            className={`text-2xl md:text-3xl font-bold mb-1 transition-colors duration-300 ${
+                              isExpanded
+                                ? "text-[#3D2B1F]"
+                                : "text-[#3D2B1F] group-hover:text-[#8B6F47]"
+                            }`}
+                          >
+                            {category.title}
+                          </h3>
+                          <p className="text-sm text-[#3D2B1F]/70">
+                            {category.services.length} Services Available
+                          </p>
+                        </div>
+                      </div>
+                      <div
+                        className={`p-2 rounded-full transition-all duration-500 ${
+                          isExpanded
+                            ? "bg-white/90 shadow-lg rotate-180"
+                            : "bg-white/60 group-hover:bg-white/80 group-hover:scale-110"
+                        }`}
+                        style={{
+                          color: category.accentColor,
+                        }}
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="w-6 h-6" />
+                        ) : (
+                          <ChevronDown className="w-6 h-6" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Services List */}
+                  <div
+                    className={`transition-all duration-500 ease-in-out overflow-hidden ${
+                      isExpanded ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"
+                    }`}
+                  >
+                    <div
+                      className={`p-6 md:p-8 bg-gradient-to-b ${category.bgGradient} bg-opacity-50`}
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+                        {category.services.map((service, serviceIndex) => (
+                          <div
+                            key={service.id}
+                            className="group/service bg-white/80 backdrop-blur-sm rounded-xl p-4 md:p-5 border border-white/60 hover:border-[#FF8A65]/40 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 cursor-pointer"
+                            style={{
+                              transitionDelay: `${serviceIndex * 30}ms`,
+                            }}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div
+                                className="w-2 h-2 rounded-full transition-all duration-300 group-hover/service:scale-150"
+                                style={{ backgroundColor: category.accentColor }}
+                              />
+                              <h4 className="text-base md:text-lg font-semibold text-[#3D2B1F] group-hover/service:text-[#8B6F47] transition-colors duration-300">
+                                {service.title}
+                              </h4>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </Card>
               </div>
-              <h3 className="text-xl font-semibold mb-2 text-[#3D2B1F]">{service.title}</h3>
-              <p className="text-[#3D2B1F]/70 mb-4 leading-relaxed text-sm md:text-base">{service.description}</p>
-              <span className="text-sm text-primary font-medium">
-                Learn More →
-              </span>
-            </Card>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Home Services Section */}
-        <div className="mt-12 pt-12 border-t border-border">
-          <div className="text-center mb-10">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <Home className="w-10 h-10 text-primary" />
-              <h3 className="text-3xl md:text-4xl font-bold">Home Services Offered</h3>
-            </div>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              We bring our professional services right to your doorstep
-            </p>
+        {/* Special Offers Section */}
+        <div className="mt-12 pt-12 border-t border-[#FF8A65]/20">
+          <div className="text-center mb-8">
+            <h3 className="text-3xl md:text-4xl font-bold mb-4 text-[#3D2B1F]">
+              Special Offers
+            </h3>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 max-w-5xl mx-auto">
-            <Card className="p-6 bg-card border-border text-center group cursor-pointer hover-popup transition-all duration-300 hover:bg-[#FF8A65]/5 hover:border-[#FF8A65] hover:shadow-lg gpu-accelerated">
-              <h4 className="font-semibold mb-2 text-[#3D2B1F] group-hover:text-[#FF8A65] transition-colors duration-300">All Makeup Services</h4>
-              <p className="text-sm text-[#3D2B1F]/70 group-hover:text-[#3D2B1F] transition-colors duration-300">Available at home</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            <Card className="p-6 bg-gradient-to-r from-[#FFF9F5] via-[#FFEFE5] to-[#FFE8DC] border-2 border-[#FF8A65]/30 group cursor-pointer hover:border-[#FF8A65]/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-[#FF8A65]/10 rounded-xl group-hover:bg-[#FF8A65]/20 transition-colors duration-300">
+                  <Heart className="w-6 h-6 text-[#FF8A65]" />
+                </div>
+                <h4 className="text-lg md:text-xl font-semibold text-[#3D2B1F] group-hover:text-[#8B6F47] transition-colors duration-300">
+                  Monthly Membership Available
+                </h4>
+              </div>
             </Card>
-            <Card className="p-6 bg-card border-border text-center group cursor-pointer hover-popup transition-all duration-300 hover:bg-[#FF8A65]/5 hover:border-[#FF8A65] hover:shadow-lg gpu-accelerated">
-              <h4 className="font-semibold mb-2 text-[#3D2B1F] group-hover:text-[#FF8A65] transition-colors duration-300">Hair Styling</h4>
-              <p className="text-sm text-[#3D2B1F]/70 group-hover:text-[#3D2B1F] transition-colors duration-300">Complete hair services</p>
-            </Card>
-            <Card className="p-6 bg-card border-border text-center group cursor-pointer hover-popup transition-all duration-300 hover:bg-[#FF8A65]/5 hover:border-[#FF8A65] hover:shadow-lg gpu-accelerated">
-              <h4 className="font-semibold mb-2 text-[#3D2B1F] group-hover:text-[#FF8A65] transition-colors duration-300">Bridal Packages</h4>
-              <p className="text-sm text-[#3D2B1F]/70 group-hover:text-[#3D2B1F] transition-colors duration-300">Full bridal services</p>
-            </Card>
-            <Card className="p-6 bg-card border-border text-center group cursor-pointer hover-popup transition-all duration-300 hover:bg-[#FF8A65]/5 hover:border-[#FF8A65] hover:shadow-lg gpu-accelerated">
-              <h4 className="font-semibold mb-2 text-[#3D2B1F] group-hover:text-[#FF8A65] transition-colors duration-300">Party & Event Makeup</h4>
-              <p className="text-sm text-[#3D2B1F]/70 group-hover:text-[#3D2B1F] transition-colors duration-300">All party makeup services</p>
+            <Card className="p-6 bg-gradient-to-r from-[#FFF9F5] via-[#FFEFE5] to-[#FFE8DC] border-2 border-[#FF8A65]/30 group cursor-pointer hover:border-[#FF8A65]/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-[#FF8A65]/10 rounded-xl group-hover:bg-[#FF8A65]/20 transition-colors duration-300">
+                  <Sparkles className="w-6 h-6 text-[#FF8A65]" />
+                </div>
+                <h4 className="text-lg md:text-xl font-semibold text-[#3D2B1F] group-hover:text-[#8B6F47] transition-colors duration-300">
+                  Festival & Bridal Combo Offers
+                </h4>
+              </div>
             </Card>
           </div>
-          
-          <div className="text-center mt-8">
-            <div className="inline-block p-4 rounded-lg bg-[#FF8A65]/10 border border-[#FF8A65]/30 group cursor-pointer hover:bg-[#FF8A65]/20 hover:border-[#FF8A65] hover:shadow-lg transition-all duration-300 animate-fade-in">
-              <p className="text-[#3D2B1F] font-medium group-hover:text-[#FF8A65] transition-colors duration-300">
-                <span className="font-bold text-[#FF8A65]">Note:</span> *Home service charges may apply. Contact us for more details.
+        </div>
+
+        {/* Home Services Note */}
+        <div className="mt-8 pt-8 border-t border-[#FF8A65]/20">
+          <div className="text-center">
+            <div className="inline-block p-5 md:p-6 rounded-xl bg-gradient-to-r from-[#FFF9F5] via-[#FFEFE5] to-[#FFE8DC] border-2 border-[#FF8A65]/30 group cursor-pointer hover:border-[#FF8A65]/50 hover:shadow-xl transition-all duration-300 animate-fade-in">
+              <p className="text-[#3D2B1F] font-medium text-sm md:text-base group-hover:text-[#8B6F47] transition-colors duration-300">
+                <span className="font-bold" style={{ color: "#FF8A65" }}>
+                  Note:
+                </span>{" "}
+                If you’d like to book a makeup service with our professional artists, please make a pre-booking or take an appointment in advance, as we coordinate with our certified makeup professionals beforehand.
               </p>
             </div>
           </div>
         </div>
-
-        {/* Service Detail Modal */}
-        <Dialog
-          open={!!selectedService}
-          onOpenChange={() => setSelectedService(null)}
-        >
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-2xl flex items-center gap-3">
-                <span className="text-primary">{selectedService?.icon}</span>
-                {selectedService?.title}
-              </DialogTitle>
-              <DialogDescription className="text-base pt-4 space-y-4">
-                <p className="text-foreground leading-relaxed">
-                  {selectedService?.details}
-                </p>
-                <div className="bg-accent/50 p-4 rounded-lg">
-                  <p className="text-sm font-medium text-muted-foreground mb-1">
-                    Price Range
-                  </p>
-                  <p className="text-xl font-semibold text-primary">
-                    {selectedService?.priceRange}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    *Prices may vary based on specific requirements
-                  </p>
-                </div>
-              </DialogDescription>
-            </DialogHeader>
-          </DialogContent>
-        </Dialog>
       </div>
     </section>
   );
